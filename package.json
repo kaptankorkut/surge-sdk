@@ -1,0 +1,48 @@
+{
+  "name": "getsurge-sdk",
+  "version": "0.1.0",
+  "description": "Typed JavaScript client for ordinary search through a Surge Gateway",
+  "license": "MIT",
+  "author": "Korkut Kaptanoğlu",
+  "homepage": "https://getsurge.dev/",
+  "keywords": [
+    "surge",
+    "search",
+    "algolia",
+    "gateway",
+    "sdk"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs && npm run test:types",
+    "test:types": "tsc --target es2022 --lib ES2022,DOM,DOM.Iterable --module nodenext --moduleResolution nodenext --strict --noEmit test/types.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
