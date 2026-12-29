@@ -1,6 +1,6 @@
 {
   "name": "getsurge-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Typed JavaScript client for ordinary search through a Surge Gateway",
   "license": "MIT",
   "author": "Korkut Kaptanoğlu",

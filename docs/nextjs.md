@@ -7,7 +7,7 @@
 Install the versioned npm package directly from Surge:
 
 ```sh
-npm install https://getsurge.dev/sdk/getsurge-sdk-0.1.0.tgz
+npm install https://getsurge.dev/sdk/getsurge-sdk-0.2.0.tgz
 ```
 
 In `.env.local` (never commit this file), use values from your ready Surge project:
@@ -15,6 +15,8 @@ In `.env.local` (never commit this file), use values from your ready Surge proje
 ```dotenv
 SURGE_GATEWAY_URL=https://YOUR_GATEWAY_HOST
 SURGE_GATEWAY_KEY=YOUR_PUBLIC_GATEWAY_KEY
+ALGOLIA_APPLICATION_ID=YOUR_APPLICATION_ID
+ALGOLIA_SEARCH_API_KEY=YOUR_SEARCH_ONLY_KEY
 SURGE_SEARCH_INDEX=YOUR_STAGING_INDEX
 ```
 
@@ -36,7 +38,7 @@ export function searchProducts(query: string) {
   if (!endpoint || !gatewayKey || !indexName) {
     throw new Error('Surge configuration missing');
   }
-  const client = createSearchClient({ endpoint, gatewayKey });
+  const client = createSearchClient({ endpoint, gatewayKey, applicationId: process.env.ALGOLIA_APPLICATION_ID, searchApiKey: process.env.ALGOLIA_SEARCH_API_KEY, allowedIndices: [indexName] });
   return client.search<Product>([
     { indexName, query, hitsPerPage: 10 },
   ]);

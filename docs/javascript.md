@@ -5,7 +5,7 @@
 Use a JavaScript bundler such as Vite in an existing browser application; a bare npm package import does not work directly in a standalone HTML file without module resolution. Install the versioned npm package directly from Surge:
 
 ```sh
-npm install https://getsurge.dev/sdk/getsurge-sdk-0.1.0.tgz
+npm install https://getsurge.dev/sdk/getsurge-sdk-0.2.0.tgz
 ```
 
 For a Vite application, set `.env.local` with your browser-visible public values:
@@ -13,6 +13,8 @@ For a Vite application, set `.env.local` with your browser-visible public values
 ```dotenv
 VITE_SURGE_GATEWAY_URL=https://YOUR_GATEWAY_HOST
 VITE_SURGE_GATEWAY_KEY=YOUR_PUBLIC_GATEWAY_KEY
+VITE_ALGOLIA_APPLICATION_ID=YOUR_APPLICATION_ID
+VITE_ALGOLIA_SEARCH_API_KEY=YOUR_SEARCH_ONLY_KEY
 VITE_SURGE_SEARCH_INDEX=YOUR_STAGING_INDEX
 ```
 
@@ -39,6 +41,9 @@ import { createSearchClient } from 'getsurge-sdk';
 const client = createSearchClient({
   endpoint: import.meta.env.VITE_SURGE_GATEWAY_URL,
   gatewayKey: import.meta.env.VITE_SURGE_GATEWAY_KEY,
+    applicationId: import.meta.env.VITE_ALGOLIA_APPLICATION_ID,
+    searchApiKey: import.meta.env.VITE_ALGOLIA_SEARCH_API_KEY,
+    allowedIndices: [import.meta.env.VITE_SURGE_SEARCH_INDEX],
 });
 const form = document.querySelector('#search-form');
 const query = document.querySelector('#query');

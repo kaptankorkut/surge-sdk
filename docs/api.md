@@ -10,6 +10,9 @@ import { createSearchClient } from 'getsurge-sdk';
 const client = createSearchClient({
   endpoint: 'https://YOUR_GATEWAY_HOST',
   gatewayKey: 'YOUR_PUBLIC_GATEWAY_KEY',
+     applicationId: 'YOUR_APPLICATION_ID',
+     searchApiKey: 'YOUR_SEARCH_ONLY_KEY',
+     allowedIndices: ['YOUR_STAGING_INDEX'],
   timeoutMs: 6_000,
 });
 ```
@@ -17,6 +20,9 @@ const client = createSearchClient({
 | Option | Meaning |
 | --- | --- |
 | `endpoint` | Your assigned gateway's HTTPS **origin**, without a search path. |
+| `applicationId` | Algolia application ID; required for managed gateways. |
+| `searchApiKey` | Restricted search-only key sent per request; can be overridden with `search(requests, {searchApiKey})`. |
+| `allowedIndices` | Complete explicit index allowlist for initial binding (managed gateways). |
 | `gatewayKey` | Your project's public gateway identifier. Never use an administrator or Algolia private key. |
 | `timeoutMs` | Optional request deadline in milliseconds, default 6,000 (integer from 1 to 120,000). |
 | `fetch` | Optional custom Fetch implementation for testing or compatible runtimes. |

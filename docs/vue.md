@@ -5,7 +5,7 @@
 Install the versioned npm package directly from Surge:
 
 ```sh
-npm install https://getsurge.dev/sdk/getsurge-sdk-0.1.0.tgz
+npm install https://getsurge.dev/sdk/getsurge-sdk-0.2.0.tgz
 ```
 
 For a Vue + Vite + TypeScript app, configure `.env.local`:
@@ -13,6 +13,8 @@ For a Vue + Vite + TypeScript app, configure `.env.local`:
 ```dotenv
 VITE_SURGE_GATEWAY_URL=https://YOUR_GATEWAY_HOST
 VITE_SURGE_GATEWAY_KEY=YOUR_PUBLIC_GATEWAY_KEY
+VITE_ALGOLIA_APPLICATION_ID=YOUR_APPLICATION_ID
+VITE_ALGOLIA_SEARCH_API_KEY=YOUR_SEARCH_ONLY_KEY
 VITE_SURGE_SEARCH_INDEX=YOUR_STAGING_INDEX
 ```
 
@@ -29,6 +31,9 @@ type Product = { objectID: string; name: string };
 const client = createSearchClient({
   endpoint: import.meta.env.VITE_SURGE_GATEWAY_URL,
   gatewayKey: import.meta.env.VITE_SURGE_GATEWAY_KEY,
+    applicationId: import.meta.env.VITE_ALGOLIA_APPLICATION_ID,
+    searchApiKey: import.meta.env.VITE_ALGOLIA_SEARCH_API_KEY,
+    allowedIndices: [import.meta.env.VITE_SURGE_SEARCH_INDEX],
 });
 const query = ref('example');
 const hits = ref<Product[]>([]);

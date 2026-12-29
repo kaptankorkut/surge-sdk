@@ -61,6 +61,12 @@ export interface SearchClientOptions {
   endpoint: string;
   /** Project public gateway identifier; never a private admin or origin API key. */
   gatewayKey: string;
+  /** Algolia application ID; required for managed gateways. */
+  applicationId?: string;
+  /** Search-only key, never an admin/write key. Forwarded on every request. */
+  searchApiKey?: string;
+  /** Complete, explicit list of permitted indices used on the first successful search. */
+  allowedIndices?: readonly string[];
   /** Request deadline including response body parsing. Default 6000 ms. */
   timeoutMs?: number;
   /** Fetch override, e.g. for testing. The default uses the runtime's global Fetch API. */
@@ -73,6 +79,8 @@ export interface SearchClientOptions {
 
 export interface SearchOptions {
   signal?: AbortSignal;
+  /** Override the search-only key for this request, for example after key rotation. */
+  searchApiKey?: string;
 }
 
 export interface SearchClient {
@@ -151,6 +159,21 @@ export function createSearchClient(options: SearchClientOptions): SearchClient {
   if (typeof key !== "string" || !key || key.length > 512 || /[^\x21-\x7e]/.test(key)) {
     throw new TypeError("A valid public gateway key is required");
   }
+  const applicationId = options.applicationId;
+  const defaultSearchKey = options.searchApiKey;
+  const hasAlgolia = applicationId !== undefined || defaultSearchKey !== undefined || options.allowedIndices !== undefined;
+  const validSearchKey = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 4096 && /^[\x21-\x7e]+$/.test(value);
+  let indexHeader: string | undefined;
+  if (hasAlgolia) {
+    if (typeof applicationId !== "string" || !/^[a-zA-Z0-9]{1,64}$/.test(applicationId)) throw new TypeError("Invalid Algolia application ID");
+    if (defaultSearchKey !== undefined && !validSearchKey(defaultSearchKey)) throw new TypeError("Invalid Algolia search-only key");
+    const indices = options.allowedIndices;
+    if (!Array.isArray(indices) || indices.length < 1 || indices.length > 100 ||
+        indices.some(i => typeof i !== "string" || !i || i.length > 256 || /[\x00-\x1f\x7f/\\*?#]/.test(i) || i === "." || i === "..") ||
+        new Set(indices).size !== indices.length) throw new TypeError("An explicit list of unique staging indices is required");
+    indexHeader = JSON.stringify(indices).replace(/[^\x20-\x7e]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    if (new TextEncoder().encode(indexHeader).byteLength > 8192) throw new TypeError("Allowed indices header exceeds 8192 bytes");
+  }
   const timeoutMs = options.timeoutMs ?? 6000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120_000) {
     throw new TypeError("timeoutMs must be an integer from 1 to 120000");
@@ -164,6 +187,14 @@ export function createSearchClient(options: SearchClientOptions): SearchClient {
 
   async function search<THit = Record<string, unknown>>(requests: SearchInput, opts: SearchOptions = {}): Promise<BatchSearchResponse<THit>> {
     const body = validateBatch(requests);
+    const headers: Record<string, string> = { "content-type": "application/json", "x-gateway-key": key };
+    if (hasAlgolia) {
+      const searchKey = opts.searchApiKey ?? defaultSearchKey;
+      if (!validSearchKey(searchKey)) throw new TypeError("A valid Algolia search-only key is required");
+      headers["x-algolia-application-id"] = applicationId!;
+      headers["x-algolia-api-key"] = searchKey;
+      headers["x-gateway-allowed-indices"] = indexHeader!;
+    } else if (opts.searchApiKey !== undefined) throw new TypeError("Algolia application ID and indices are required");
     let encoded: string;
     try { encoded = JSON.stringify(body); }
     catch { throw new TypeError("Search parameters must be JSON serializable"); }
@@ -186,7 +217,7 @@ export function createSearchClient(options: SearchClientOptions): SearchClient {
       if (callerSignal?.aborted) onCancel();
       const response = await transport(base + "/1/indexes/*/queries", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-gateway-key": key },
+        headers,
         body: encoded,
         signal: controller.signal,
         credentials: "omit",

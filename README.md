@@ -2,14 +2,18 @@
 
 A small, dependency-free search client for the Surge Gateway. Use it with JavaScript or TypeScript on the server or in the browser to send ordinary Algolia search requests through your project's gateway.
 
+## Managed gateways
+
+The first successful search binds your Algolia application ID and the explicitly declared index allowlist to the project. Every request carries its current search-only API key to Algolia; the key is not stored by Surge. Use the complete list of approved indices on the first request (changes require operator review). The gateway starts with caching disabled. Only use a browser-safe search-only key; the application ID is not a secret or proof of client identity.
+
 ## Quick start
 
 1. In your Surge project, finish onboarding and wait until your dedicated gateway is ready.
-2. Copy your **gateway URL**, **public gateway key**, and the name of an approved staging index. Your application must use an allowed browser origin if it sends requests client-side.
+2. Copy your **gateway URL**, **public gateway key**, and your Algolia Application ID, restricted Search-only API key and complete list of approved staging indices. Your application must use an allowed browser origin if it sends requests client-side.
 3. Install the versioned npm package directly from Surge:
 
    ```sh
-   npm install https://getsurge.dev/sdk/getsurge-sdk-0.1.0.tgz
+   npm install https://getsurge.dev/sdk/getsurge-sdk-0.2.0.tgz
    ```
 
    This installs the normal npm package from a hosted tarball; an npm registry listing is not yet available. For local builds, see [testing a local package](docs/local-development.md).
@@ -21,6 +25,9 @@ A small, dependency-free search client for the Surge Gateway. Use it with JavaSc
    const client = createSearchClient({
      endpoint: 'https://YOUR_GATEWAY_HOST',
      gatewayKey: 'YOUR_PUBLIC_GATEWAY_KEY',
+     applicationId: 'YOUR_APPLICATION_ID',
+     searchApiKey: 'YOUR_SEARCH_ONLY_KEY',
+     allowedIndices: ['YOUR_STAGING_INDEX'],
    });
 
    const response = await client.search([
@@ -54,7 +61,7 @@ See the [SDK API reference](docs/api.md) for request shapes, errors, timeouts, a
 ## Scope and security
 
 - This SDK supports ordinary Algolia **search** requests using legacy `{ indexName, params }` or flat `{ indexName, query, ... }` request shapes, alone or in a batch. It is not a full Algolia SDK replacement or a supported drop-in client for all InstantSearch widgets. Facet-value search, browse/object lookups, writes, Insights and advanced operations are not implemented.
-- Use only the public gateway identifier in client-side code. Never publish an administrator key, Algolia private API key, or other server credentials.
+- Use only the public gateway identifier, Application ID, and a restricted browser-safe search-only Algolia key in client-side code. Never publish an administrator or write key, private API key, or other server credentials.
 - Use approved staging indices and public, non-personalized results. Do not send private catalogs, secured per-user keys, or sensitive query data. CORS is not authentication.
 - Requests are passed through before optimization is enabled. Validate analytics, personalization, index defaults and event semantics before switching production search traffic or enabling caching.
 

@@ -110,3 +110,19 @@ test('successful provider response extension fields and per-query errors remain 
   const providerResponse = { results: [{ hits: [{ name: 'Rose' }], nbHits: 1, extension: 7 }, { message: 'index unavailable', status: 404 }], extra: 1 };
   assert.deepEqual(await client(async () => Response.json(providerResponse)).search([legacy, modern]), providerResponse);
 });
+
+test('managed gateway sends app ID, explicit indices and current search-only key on each request', async () => {
+  const calls = [];
+  const sdk = client(async (_, init) => { calls.push(init); return successful(); }, {
+    applicationId: 'APP1234567', searchApiKey: 'search-only-1', allowedIndices: ['products', 'products_price'],
+  });
+  await sdk.search([legacy]);
+  await sdk.search([legacy], {searchApiKey: 'search-only-2'});
+  assert.equal(calls[0].headers['x-algolia-application-id'], 'APP1234567');
+  assert.equal(calls[0].headers['x-gateway-allowed-indices'], '["products","products_price"]');
+  assert.equal(calls[0].headers['x-algolia-api-key'], 'search-only-1');
+  assert.equal(calls[1].headers['x-algolia-api-key'], 'search-only-2');
+  assert.ok(!calls[0].body.includes('search-only'));
+  assert.throws(() => client(successful, {applicationId:'bad.host',allowedIndices:['products']}), TypeError);
+  await assert.rejects(() => client(successful, {applicationId:'APP1234567',allowedIndices:['products']}).search([legacy]), TypeError);
+});
