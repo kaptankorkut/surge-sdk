@@ -6,13 +6,16 @@ The SDK uses a read-only JSON HTTP endpoint. You can use it directly from Fetch,
 
 ## First request (REST)
 
-Use the gateway URL and public gateway identifier displayed in your Surge portal, and an approved **staging** index. Do not put keys in shell history or publish private credentials. Securely inject the `SURGE_GATEWAY_URL` and `SURGE_GATEWAY_KEY` environment values in your terminal, then replace the example index in the body:
+Use the gateway URL and public gateway identifier displayed in your Surge portal, and an approved **staging** index. Do not put keys in shell history or publish private credentials. Securely inject the `SURGE_GATEWAY_URL` and `SURGE_GATEWAY_KEY`, `ALGOLIA_APPLICATION_ID`, and `ALGOLIA_SEARCH_API_KEY` environment values in your terminal, then replace the example index in the body:
 
 ```sh
 curl --fail-with-body --include \
   -X POST "${SURGE_GATEWAY_URL%/}/1/indexes/*/queries" \
   -H 'content-type: application/json' \
   -H "x-gateway-key: ${SURGE_GATEWAY_KEY}" \
+  -H "x-algolia-application-id: ${ALGOLIA_APPLICATION_ID}" \
+  -H "x-algolia-api-key: ${ALGOLIA_SEARCH_API_KEY}" \
+  -H 'x-gateway-allowed-indices: ["YOUR_STAGING_INDEX"]' \
   --data '{"requests":[{"indexName":"YOUR_STAGING_INDEX","query":"example","hitsPerPage":5,"analytics":false}]}'
 ```
 
@@ -28,6 +31,9 @@ const response = await fetch('https://YOUR_GATEWAY_HOST/1/indexes/*/queries', {
   headers: {
     'content-type': 'application/json',
     'x-gateway-key': 'YOUR_PUBLIC_GATEWAY_KEY',
+    'x-algolia-application-id': 'YOUR_APPLICATION_ID',
+    'x-algolia-api-key': 'YOUR_SEARCH_ONLY_KEY',
+    'x-gateway-allowed-indices': JSON.stringify(['YOUR_STAGING_INDEX']),
   },
   body: JSON.stringify({
     requests: [{
