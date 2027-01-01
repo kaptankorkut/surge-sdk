@@ -5,7 +5,7 @@
 Install the versioned npm package directly from Surge:
 
 ```sh
-npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.0.tgz
+npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.1.tgz
 ```
 
 For a Vue + Vite + TypeScript app, configure `.env.local`:
@@ -33,7 +33,6 @@ const client = createSearchClient({
   gatewayKey: import.meta.env.VITE_SURGE_GATEWAY_KEY,
     applicationId: import.meta.env.VITE_ALGOLIA_APPLICATION_ID,
     searchApiKey: import.meta.env.VITE_ALGOLIA_SEARCH_API_KEY,
-    allowedIndices: [import.meta.env.VITE_SURGE_SEARCH_INDEX],
 });
 const query = ref('example');
 const hits = ref<Product[]>([]);
@@ -89,3 +88,4 @@ watch(query, (value, _previous, onCleanup) => {
 Mount the component in your application's `App.vue` or a staging page. The watcher cancels stale work and guards against out-of-order responses; render only fields your application needs. For Nuxt with server-side data fetching, prefer a server endpoint using the [Node.js guide](node.md) instead of exposing configuration unnecessarily.
 
 A successful staging search should appear in the Surge portal's onboarding status. This guide is for plain Vue search, not a Vue InstantSearch drop-in replacement.
+

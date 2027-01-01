@@ -1,6 +1,6 @@
 {
   "name": "getsurge-sdk",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "TypeScript Algolia adapter for Surge Gateway",
   "license": "MIT",
   "author": "Korkut Kaptanoğlu",
@@ -51,3 +51,4 @@
     "algoliasearch": "^5.68.0"
   }
 }
+

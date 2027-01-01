@@ -7,7 +7,7 @@
 Install the versioned npm package directly from Surge:
 
 ```sh
-npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.0.tgz
+npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.1.tgz
 ```
 
 In `.env.local` (never commit this file), use values from your ready Surge project:
@@ -38,7 +38,7 @@ export function searchProducts(query: string) {
   if (!endpoint || !gatewayKey || !indexName) {
     throw new Error('Surge configuration missing');
   }
-  const client = createSearchClient({ endpoint, gatewayKey, applicationId: process.env.ALGOLIA_APPLICATION_ID!, searchApiKey: process.env.ALGOLIA_SEARCH_API_KEY!, allowedIndices: [indexName] });
+  const client = createSearchClient({ endpoint, gatewayKey, applicationId: process.env.ALGOLIA_APPLICATION_ID!, searchApiKey: process.env.ALGOLIA_SEARCH_API_KEY! });
   return client.search<Product>([
     { indexName, query, hitsPerPage: 10 },
   ]);
@@ -117,3 +117,4 @@ For production, add application-level authorization/rate limits where needed; th
 - For browser-to-gateway use in Next.js, follow the [React guide](react.md) and pass public configuration from the server or use intentionally public `NEXT_PUBLIC_` variables. Your actual browser origin must match the gateway allowlist.
 - During onboarding, Surge runs in pass-through mode; do not mistake Next.js fetch/page caching for a Surge cache hit. The example uses a dynamic page to make the test request observable.
 - This is not a drop-in replacement for React InstantSearch or every Algolia feature. Validate your existing search, analytics, pagination and personalization behaviors before migrating production traffic.
+

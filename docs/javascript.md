@@ -5,7 +5,7 @@
 Use a JavaScript bundler such as Vite in an existing browser application; a bare npm package import does not work directly in a standalone HTML file without module resolution. Install the versioned npm package directly from Surge:
 
 ```sh
-npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.0.tgz
+npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.1.tgz
 ```
 
 For a Vite application, set `.env.local` with your browser-visible public values:
@@ -43,7 +43,6 @@ const client = createSearchClient({
   gatewayKey: import.meta.env.VITE_SURGE_GATEWAY_KEY,
     applicationId: import.meta.env.VITE_ALGOLIA_APPLICATION_ID,
     searchApiKey: import.meta.env.VITE_ALGOLIA_SEARCH_API_KEY,
-    allowedIndices: [import.meta.env.VITE_SURGE_SEARCH_INDEX],
 });
 const form = document.querySelector('#search-form');
 const query = document.querySelector('#query');
@@ -86,3 +85,4 @@ form.addEventListener('submit', async (event) => {
 The example avoids inserting untrusted hit content as HTML and cancels previous searches when a new one is submitted. Deploy it on the approved staging origin, click Search and check the onboarding status in the Surge portal.
 
 If you cannot use a bundler or the SDK is unavailable, you can use the [HTTP API](http-api.md) directly with browser Fetch.
+

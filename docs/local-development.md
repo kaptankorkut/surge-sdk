@@ -19,10 +19,11 @@ To build a local package tarball, run:
 npm pack
 ```
 
-In a separate test application, install the resulting tarball (the name below is for version 0.3.0):
+In a separate test application, install the resulting tarball (the name below is for version 0.3.1):
 
 ```sh
-npm install /path/to/getsurge-sdk-0.3.0.tgz
+npm install /path/to/getsurge-sdk-0.3.1.tgz
 ```
 
 Use ordinary package imports from the [integration guides](../README.md#integrate-with-your-stack). This validates the packaged JavaScript and type declarations, rather than importing raw TypeScript directly from the repository. Do not commit tarballs, credentials, or customer data. A local tarball build is not a published npm release.
+

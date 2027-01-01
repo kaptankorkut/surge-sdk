@@ -11,7 +11,7 @@ export function createSearchClient(options: SearchClientOptions) {
     provider: "algolia" as const,
     endpoint: config.endpoint.origin,
     applicationId: config.applicationId,
-    allowedIndices: [...config.allowedIndices],
+    allowedIndices: [...(config.allowedIndices ?? [])],
     timeoutMs: config.timeoutMs,
     fallbackEnabled: !!config.fallback,
   });
@@ -31,7 +31,7 @@ export function createSearchClient(options: SearchClientOptions) {
         hosts: [{ url: config.endpoint.hostname, protocol: config.endpoint.protocol === "https:" ? "https" : "http",
           ...(config.endpoint.port ? { port: Number(config.endpoint.port) } : {}), accept: "read" }],
         authMode: "WithinHeaders",
-        baseHeaders: { "content-type": "application/json", "x-gateway-key": config.gatewayKey, "x-gateway-allowed-indices": config.indexHeader },
+        baseHeaders: { "content-type": "application/json", "x-gateway-key": config.gatewayKey },
         requestIdChannel: "queryParameters",
         maxRateLimitRetries: 0,
         // A tiny transport guard: one approved destination, one attempt, no credentials in redirects.
@@ -92,3 +92,4 @@ export function createSearchClient(options: SearchClientOptions) {
   return { search, getAllConfiguration };
 }
 export type SearchClient = ReturnType<typeof createSearchClient>;
+

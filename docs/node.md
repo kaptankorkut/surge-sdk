@@ -5,7 +5,7 @@
 Use Node.js 18+ with Fetch and AbortSignal support. Install the versioned npm package directly from Surge:
 
 ```sh
-npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.0.tgz
+npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.1.tgz
 ```
 
 Configure the following in a local environment file (do not commit it), or inject them through your hosting provider:
@@ -33,7 +33,6 @@ const client = createSearchClient({
   gatewayKey: SURGE_GATEWAY_KEY,
   applicationId: process.env.ALGOLIA_APPLICATION_ID,
   searchApiKey: process.env.ALGOLIA_SEARCH_API_KEY,
-  allowedIndices: [SURGE_SEARCH_INDEX],
 });
 
 try {
@@ -62,3 +61,4 @@ node --env-file=.env.local surge-test.mjs
 Or inject the variables before calling `node surge-test.mjs`. Check your Surge project for the first successful request. An isolated command-line test verifies the gateway connection, not the integration of your actual service. Call the SDK from your staging service and validate the response before replacing its existing search client.
 
 Keep caller access restrictions and rate limits on your backend API. CORS is for browsers, so server-to-server requests need their own application-level controls; the public gateway key does not prove a request originated from your application.
+

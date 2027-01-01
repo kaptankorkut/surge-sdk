@@ -4,7 +4,7 @@ A small TypeScript adapter around the official Algolia v5 Lite client for the Su
 
 ## Managed gateways
 
-The first successful search binds your Algolia application ID and the explicitly declared index allowlist to the project. Every request carries its current search-only API key to Algolia; the key is not stored by Surge. Use the complete list of approved indices on the first request (changes require operator review). The gateway starts with caching disabled. Only use a browser-safe search-only key; the application ID is not a secret or proof of client identity.
+The first successful search binds your Algolia application ID to the project. Surge automatically discovers indices from successful sampled search requests in Learning mode; no index list is sent or required. Every request carries its current search-only API key to Algolia; the key is not stored by Surge. Use appropriately restricted search-only keys to enforce index access. The gateway starts with caching disabled. Only use a browser-safe search-only key; the application ID is not a secret or proof of client identity.
 
 ## Package layout
 
@@ -18,11 +18,11 @@ The client targets Algolia v5.68+ within major version 5. We configure one Surge
 ## Quick start
 
 1. In your Surge project, finish onboarding and wait until your dedicated gateway is ready.
-2. Copy your **gateway URL**, **public gateway key**, and your Algolia Application ID, restricted Search-only API key and complete list of approved staging indices. Your application must use an allowed browser origin if it sends requests client-side.
+2. Copy your **gateway URL**, **public gateway key**, and your Algolia Application ID, restricted Search-only API key. Your application must use an allowed browser origin if it sends requests client-side.
 3. Install the versioned npm package directly from Surge:
 
    ```sh
-   npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.0.tgz
+   npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.1.tgz
    ```
 
    This installs the normal npm package from a hosted tarball; an npm registry listing is not yet available. For local builds, see [testing a local package](docs/local-development.md).
@@ -36,7 +36,6 @@ The client targets Algolia v5.68+ within major version 5. We configure one Surge
      gatewayKey: 'YOUR_PUBLIC_GATEWAY_KEY',
      applicationId: 'YOUR_APPLICATION_ID',
      searchApiKey: 'YOUR_SEARCH_ONLY_KEY',
-     allowedIndices: ['YOUR_STAGING_INDEX'],
    });
 
    const response = await client.search([
@@ -79,3 +78,4 @@ See the [SDK API reference](docs/api.md) for request shapes, errors, timeouts, a
 [Local development and installation](docs/local-development.md). When reporting issues in this repository, share a minimal reproduction, SDK version, runtime, and sanitized error status; do not attach keys, private query data or raw search responses.
 
 MIT — see [LICENSE](LICENSE).
+

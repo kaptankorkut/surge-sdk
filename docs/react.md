@@ -5,7 +5,7 @@
 Install the versioned npm package directly from Surge:
 
 ```sh
-npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.0.tgz
+npm install algoliasearch@^5.68.0 https://getsurge.dev/sdk/getsurge-sdk-0.3.1.tgz
 ```
 
 In a Vite React + TypeScript application, create `.env.local` (do not commit it):
@@ -36,7 +36,6 @@ export default function App() {
     gatewayKey: import.meta.env.VITE_SURGE_GATEWAY_KEY,
     applicationId: import.meta.env.VITE_ALGOLIA_APPLICATION_ID,
     searchApiKey: import.meta.env.VITE_ALGOLIA_SEARCH_API_KEY,
-    allowedIndices: [import.meta.env.VITE_SURGE_SEARCH_INDEX],
   }), []);
 
   useEffect(() => {
@@ -91,3 +90,4 @@ export default function App() {
 The 250ms debounce and cleanup prevent obsolete requests/results from replacing newer search results. Adjust the product type to your index schema. For other React build tools, use equivalent intentionally public configuration or pass it as props.
 
 Open your staging app, enter a query, and confirm the search returned actual results. The Surge portal should recognize a successful gateway request. **This example implements plain React search, not React InstantSearch.** See the [API reference](api.md) and [troubleshooting](http-api.md#troubleshooting).
+

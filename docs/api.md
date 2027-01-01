@@ -12,7 +12,6 @@ const client = createSearchClient({
   gatewayKey: 'YOUR_PUBLIC_GATEWAY_KEY',
      applicationId: 'YOUR_APPLICATION_ID',
      searchApiKey: 'YOUR_SEARCH_ONLY_KEY',
-     allowedIndices: ['YOUR_STAGING_INDEX'],
   timeoutMs: 6_000,
 });
 ```
@@ -22,7 +21,7 @@ const client = createSearchClient({
 | `endpoint` | Your assigned gateway's HTTPS **origin**, without a search path. |
 | `applicationId` | Algolia application ID; required for the Algolia adapter. |
 | `searchApiKey` | Restricted search-only key sent per request; required at construction; can be overridden with `search(requests, {searchApiKey})`. |
-| `allowedIndices` | Complete explicit index allowlist for initial binding (managed gateways). |
+| `allowedIndices` | Deprecated optional local-only restriction; never transmitted. Omit for automatic discovery. |
 | `gatewayKey` | Your project's public gateway identifier. Never use an administrator or Algolia private key. |
 | `timeoutMs` | Optional request deadline in milliseconds, default 6,000 (integer from 1 to 120,000). |
 | `fetch` | Optional custom Fetch implementation for testing or compatible runtimes. |
@@ -104,3 +103,4 @@ A direct fallback bypasses Surge and can add origin traffic/cost. Review it with
 ## Configuration inspection
 
 `client.getAllConfiguration()` returns a new credential-free snapshot with provider, endpoint, application ID, indices, timeout and whether fallback is enabled. API keys are never returned.
+

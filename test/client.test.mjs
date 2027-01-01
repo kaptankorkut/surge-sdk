@@ -20,7 +20,7 @@ test('official Algolia client creates only a single gateway request with header 
     assert.equal(init.headers['x-algolia-api-key'], 'rotated');
     assert.equal(init.headers['x-algolia-application-id'], 'APP123');
     assert.equal(init.headers['x-gateway-key'], 'public');
-    assert.equal(init.headers['x-gateway-allowed-indices'], '["products"]');
+    assert.equal(init.headers["x-gateway-allowed-indices"], undefined);
     assert.equal(init.redirect, 'error');
     assert.equal(init.credentials, 'omit');
     assert.equal(init.cache, 'no-store');
@@ -71,4 +71,15 @@ test('config and unsupported operations fail before transport', async()=>{
   await assert.rejects(sdk.search([{indexName:'products',type:'facet'}]));
   await assert.rejects(sdk.search([]));
   await assert.rejects(sdk.search([{indexName:'products',query:'a'.repeat(140000)}]),e=>e.status===413);
+});
+
+
+test("automatic discovery requires no index list and transmits only actual search requests",async()=>{
+ const sdk=createSearchClient({endpoint,gatewayKey:"public",applicationId:"APP123",searchApiKey:"searchkey",fetch:async(_,init)=>{
+  assert.equal(init.headers["x-gateway-allowed-indices"],undefined);
+  assert.equal(JSON.parse(init.body).requests[0].indexName,"preview");
+  return Response.json(response);
+ }});
+ assert.deepEqual(await sdk.search([{indexName:"preview",query:"rose"}]),response);
+ assert.deepEqual(sdk.getAllConfiguration().allowedIndices,[]);
 });

@@ -18,7 +18,8 @@ export interface SearchClientOptions {
   gatewayKey: string;
   applicationId: string;
   searchApiKey: string;
-  allowedIndices: readonly string[];
+  /** @deprecated Optional local-only restriction. Never transmitted to Surge. */
+  allowedIndices?: readonly string[];
   timeoutMs?: number;
   fetch?: typeof globalThis.fetch;
   allowInsecureLocalhost?: boolean;
@@ -54,18 +55,15 @@ export function configuration(options: SearchClientOptions) {
   if (!/^[a-zA-Z0-9]{1,64}$/.test(options.applicationId ?? "")) throw new TypeError("Invalid Algolia application ID");
   if (!validKey(options.searchApiKey, 4096)) throw new TypeError("Invalid search-only key");
   const indices = options.allowedIndices;
-  if (!Array.isArray(indices) || !indices.length || indices.length > 100 ||
-      new Set(indices).size !== indices.length ||
-      indices.some(i => typeof i !== "string" || !/^[^\x00-\x1f\x7f/\\*?#]{1,256}$/.test(i) || i === "." || i === "..")) {
-    throw new TypeError("Provide unique, explicit staging indices");
+  if (indices !== undefined && (!Array.isArray(indices) || !indices.length || indices.length > 100 ||
+      new Set(indices).size !== indices.length || indices.some(i => !validIndex(i)))) {
+    throw new TypeError("Invalid local index restriction");
   }
-  const indexHeader = JSON.stringify(indices).replace(/[^\x20-\x7e]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
-  if (indexHeader.length > 8192) throw new TypeError("Index header too large");
   const timeoutMs = options.timeoutMs ?? 6000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) throw new TypeError("Invalid timeout");
   if (options.fetch !== undefined && typeof options.fetch !== "function") throw new TypeError("Invalid fetch");
   if (options.fallback !== undefined && typeof options.fallback?.search !== "function") throw new TypeError("Invalid fallback");
-  return { ...options, endpoint, timeoutMs, indexHeader, allowedIndices: [...indices] };
+  return { ...options, endpoint, timeoutMs, allowedIndices: indices ? [...indices] : undefined };
 }
 
 export function searchKey(key: unknown): string {
@@ -73,11 +71,15 @@ export function searchKey(key: unknown): string {
   return key;
 }
 
-export function batch(input: SearchInput, indices: readonly string[]) {
+function validIndex(value:unknown):value is string {
+  return typeof value === "string" && /^[^\x00-\x1f\x7f/\\*?#]{1,256}$/.test(value) && ![".","..","constructor","prototype","__proto__"].includes(value);
+}
+
+export function batch(input: SearchInput, indices?: readonly string[]) {
   const requests = Array.isArray(input) ? input : input && Object.keys(input).length === 1 ? (input as {requests: readonly SearchRequest[]}).requests : undefined;
   if (!Array.isArray(requests) || requests.length < 1 || requests.length > 50 ||
-      requests.some(r => !r || typeof r !== "object" || !indices.includes(r.indexName) || Object.hasOwn(r, "type"))) {
-    throw new TypeError("Provide 1–50 ordinary searches on allowed indices");
+      requests.some(r => !r || typeof r !== "object" || !validIndex(r.indexName) || (indices !== undefined && !indices.includes(r.indexName)) || Object.hasOwn(r, "type"))) {
+    throw new TypeError("Provide 1–50 ordinary searches with valid index names");
   }
   return { requests: [...requests] };
 }
@@ -90,3 +92,4 @@ export function response<T>(value: unknown, count: number): BatchSearchResponse<
   }
   return result;
 }
+

@@ -15,7 +15,6 @@ curl --fail-with-body --include \
   -H "x-gateway-key: ${SURGE_GATEWAY_KEY}" \
   -H "x-algolia-application-id: ${ALGOLIA_APPLICATION_ID}" \
   -H "x-algolia-api-key: ${ALGOLIA_SEARCH_API_KEY}" \
-  -H 'x-gateway-allowed-indices: ["YOUR_STAGING_INDEX"]' \
   --data '{"requests":[{"indexName":"YOUR_STAGING_INDEX","query":"example","hitsPerPage":5,"analytics":false}]}'
 ```
 
@@ -33,7 +32,6 @@ const response = await fetch('https://YOUR_GATEWAY_HOST/1/indexes/*/queries', {
     'x-gateway-key': 'YOUR_PUBLIC_GATEWAY_KEY',
     'x-algolia-application-id': 'YOUR_APPLICATION_ID',
     'x-algolia-api-key': 'YOUR_SEARCH_ONLY_KEY',
-    'x-gateway-allowed-indices': JSON.stringify(['YOUR_STAGING_INDEX']),
   },
   body: JSON.stringify({
     requests: [{
@@ -58,7 +56,7 @@ The browser's exact staging origin must be allowlisted. Do not work around a fai
 | Symptom | Check |
 | --- | --- |
 | Browser CORS error | Confirm the exact approved origin, including scheme and port. Check the `OPTIONS` preflight. Use the actual staging origin, not your local preview unless approved. |
-| `400` | Verify index allowlist, request shape and batch size. Don't mix `params` with flat fields. |
+| `400` | Verify the index name, request shape and batch size. Don't mix `params` with flat fields. |
 | `403` | Confirm gateway URL, public key and allowed origin. Do not retry around this restriction. |
 | `404` | Confirm the ordinary batch search path `/1/indexes/*/queries`. Write, object and facet search endpoints are not supported. |
 | `413` | Keep requests under the gateway's JSON body size limit. |
@@ -74,3 +72,4 @@ The `x-gateway-cache` response header can help during diagnosis. During onboardi
 - Compare application results and behavior with your existing integration, including filters, facets, pagination, analytics events, and index defaults; advanced operations may be unsupported.
 - Do not send private user data or secured per-user search keys. Review selected fields and cache-key semantics with Surge.
 - Configure suitable access controls, budgets/rate limits, and error handling before live production traffic.
+
